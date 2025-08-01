@@ -3,12 +3,19 @@ import requests                           # To make HTTP calls to OMDb API
 
 API_KEY = "1e140ecd"          # 🔑 Replace this with your actual OMDb API key
 
+@st.cache_data(show_spinner=False)
+def fetch_season_data(title, season,api_key):
+    url = f"http://www.omdbapi.com/?t={title}&Season={season}&apikey={api_key}"
+    response = requests.get(url)
+    return response.json()
+
+
 # Set Streamlit page configuration
-st.set_page_config(page_title="IMDb Ratings Viewer", layout="centered")
-st.title("🎬 IMDb Ratings Viewer")        # Display the app title
+st.set_page_config(page_title="Bip's - IMDb Ratings Viewer", layout="centered")
+st.title("🎬 Bip's - IMDb Ratings Viewer")        # Display the app title
 
 # Input for series name
-series_name = st.text_input("Enter TV Series Name")
+series_name = st.text_input("Enter TV Series/Movie Name")
 
 # Run when user clicks search
 if st.button("Search") and series_name:
@@ -16,6 +23,7 @@ if st.button("Search") and series_name:
     search_url = f"http://www.omdbapi.com/?t={series_name}&apikey={API_KEY}"
     response = requests.get(search_url)
     data = response.json()
+
 
     # Proceed only if it's a valid series
     if data["Response"] == "True" and data["Type"] == "series":
@@ -29,8 +37,7 @@ if st.button("Search") and series_name:
 
         # Loop through all seasons
         for season_num in range(1, total_seasons + 1):
-            season_url = f"http://www.omdbapi.com/?t={series_name}&Season={season_num}&apikey={API_KEY}"
-            season_data = requests.get(season_url).json()
+            season_data = fetch_season_data(series_name, season_num, API_KEY)
 
             episode_ratings = []      # To compute average
             episode_lines = []        # To display episodes
